@@ -1,10 +1,10 @@
 """
-run_all.py: SRAS end-to-end pipeline runner (journal edition)
-==============================================================
+run_all.py: SRAS end-to-end pipeline runner (extended pipeline)
+===========================================================
 Runs every stage in order:
 
   data          setup_data.py
-  contrastive   run_contrastive.py     ← NEW (journal): CSP pre-training
+  contrastive   run_contrastive.py     CSP pre-training
   train         train.py --mode full
   evaluate      evaluate.py            (first pass: ppo_base + supervised + baselines)
   ablations     run_ablations.py --journal

@@ -1,0 +1,10 @@
+{
+ "scifact|MiniLM|seen": 0.6354324413867247,
+ "scifact|MiniLM|unseen": 0.6728481292372457,
+ "scifact|BGE+BM25 zfuse|seen": 0.7087539410285734,
+ "scifact|BGE+BM25 zfuse|unseen": 0.7148850462147072,
+ "scifact|SRAS-R E2 (5-seed mean)|seen": 0.8603976993758067,
+ "scifact|SRAS-R E2 (5-seed mean)|unseen": 0.69037748535186,
+ "scifact|FT-MiniLM|seen": 0.6952577990514021,
+ "scifact|FT-MiniLM|unseen": 0.6842398029162116
+}

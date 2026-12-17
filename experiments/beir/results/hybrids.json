@@ -1,0 +1,16 @@
+{
+ "scifact|minilm+bm25|rrf": 0.6908585847646835,
+ "scifact|minilm+bm25|zfuse": 0.7052660189252663,
+ "scifact|bge+bm25|rrf": 0.7107327392684928,
+ "scifact|bge+bm25|zfuse": 0.710879390826433,
+ "scifact|e5+bm25|rrf": 0.7058137938766762,
+ "scifact|e5+bm25|zfuse": 0.7049117125681581,
+ "scifact|ft_minilm+bm25|rrf": 0.708329370599461,
+ "scifact|ft_minilm+bm25|zfuse": 0.7083615844557511,
+ "nfcorpus|minilm+bm25|rrf": 0.3319615115955325,
+ "nfcorpus|minilm+bm25|zfuse": 0.33951592093378824,
+ "nfcorpus|bge+bm25|rrf": 0.34248045176089503,
+ "nfcorpus|bge+bm25|zfuse": 0.3442047081199724,
+ "nfcorpus|e5+bm25|rrf": 0.3315058205091408,
+ "nfcorpus|e5+bm25|zfuse": 0.3366025362394218
+}

@@ -74,5 +74,19 @@ logs/
 SRAS_PROJECT_CONTEXT.md
 SRAS_Contributions.docx
 SRAS_Versioned.docx
-TaD_Paper/
-run_revision.ps1
+
+# Local experiment artefacts (regenerable: embeddings, caches, checkpoints, downloaded datasets)
+experiments/beir/data/
+experiments/beir/data_*/
+experiments/beir/ft2/
+experiments/beir/*.pkl
+experiments/beir/*.npz
+experiments/beir/*.npy
+experiments/beir/*.pt
+models/cv/
+*.pt
+*.pkl
+*.npz
+
+!experiments/**/results/
+experiments/beir/tmp_*

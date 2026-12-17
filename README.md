@@ -1,43 +1,34 @@
-# SRAS: Sparse Reward-Aware Selector for Edge-Native RAG Pipelines
+# SRAS: Sparse Reward-Aware Selector for Edge-Native RAG Applications
 
-A production-grade, selector-only RL framework for document selection in retrieval-augmented generation (RAG), designed to run efficiently on resource-constrained edge hardware including the Raspberry Pi 4.
-
----
-
-## What This System Does
-
-SRAS trains a lightweight cross-attention selector using Proximal Policy Optimization (PPO) with sparse reward signals. Given a question and a pool of candidate documents, the selector learns to pick the top-k documents most likely to help a generator produce a correct answer, without retraining the generator. The generator (T5-base) is auxiliary and used only for reward computation during training and for evaluation; it is **not** the core contribution.
+A lightweight cross-attention document selector for retrieval-augmented generation (RAG) that runs on resource-constrained edge hardware, with training, evaluation, compression and deployment-profiling code. The generator (T5-base) is auxiliary: it is used only to compute rewards during training and for downstream evaluation.
 
 ---
 
-## Directory Structure
+## What is in this repository
+
+- **The selector pipeline** (`sras/`, `train.py`, `evaluate.py`, ...): a 297K-parameter cross-attention selector on frozen MiniLM embeddings, trained in three stages: contrastive pre-training (InfoNCE), supervised warmup, and a policy-gradient stage. The third stage is a single-step clipped policy gradient with greedy top-k actions and the raw reward as advantage, with no value function and no baseline. It is called PPO in the original conference paper and in some file and variant names here (`ppo_*`); it is not PPO in the usual sense.
+- **A held-out evaluation** (`run_retrieval_eval.py`, `run_reward_pool_eval.py`, `run_downstream_eval.py`, `run_memorisation_diag.py`, `experiments/heldout_internal/`): all methods scored on identical candidate pools, with the supervised selector evaluated by 5-fold cross-validation. Under this protocol the selector's near-perfect in-sample ranking on the internal corpus does not carry over to held-out questions.
+- **SRAS-R and the BEIR experiments** (`experiments/beir/`): the selector as a residual on top of a frozen dense retriever, evaluated on SciFact and NFCorpus, together with a leakage diagnostic (seen versus unseen relevant documents), a document-disjoint test, learned fusion and distillation. See `experiments/README.md` for the layout, the scripts and the naming used in the protocol and result files.
+
+Short summary of what the experiments show: SRAS-R gains on a fixed corpus whose documents recur as relevant in training, and the gain does not persist for documents unseen in training. It is a corpus-adaptive selector, not a general retriever.
+
+---
+
+## Directory structure
 
 ```
-SRAS - ICEdge/
-├── sras/                        # Core package
-│   ├── config/                  # YAML config loading and typed dataclasses
-│   ├── models/                  # CrossAttentionSelector definition
-│   ├── rl/                      # PPOAgent and RewardComputer
-│   ├── training/                # Supervised warmup and PPO trainer
-│   ├── evaluation/              # Evaluator, metrics, benchmarking, robustness, failure analysis
-│   ├── baselines/               # BM25, dense, hybrid, learned ranker selectors
-│   ├── compression/             # Quantization, pruning, distillation, evaluator
-│   ├── deployment/              # DeploymentProfiler, EdgeRunner
-│   ├── data/                    # CorpusStore, datasets, embeddings, HF dataset loaders
-│   ├── generator/               # T5-base GeneratorInterface
-│   ├── analysis/                # PlotGenerator, SystemStoryLogger
-│   └── auxiliary/               # E2EComparison (bounded selector contribution study)
-├── configs/                     # YAML config files
-├── train.py                     # Main training entry point
-├── evaluate.py                  # Full evaluation with baselines and failure analysis
-├── benchmark.py                 # Edge latency sweep with deployment profiling
-├── setup_data.py                # Data pipeline (embed → QA → rewards → SQuAD)
-├── run_ablations.py             # Core + expanded ablation study runner
-├── run_compression.py           # Compression experiments (quantize/prune/distill)
-├── run_robustness.py            # Robustness sweep (noise/redundant/adversarial/domain)
-├── run_failure_analysis.py      # Failure breakdown (selector vs generator mistakes)
-├── run_deployment.py            # Deployment profiling with psutil + thermal monitoring
-└── requirements.txt
+sras/                        Core package (selector, training, evaluation, baselines, compression, deployment, data, generator)
+configs/                     YAML configs (base and ablations)
+data/                        Corpus, generated QA pairs, reward matrix, SQuAD subsets
+experiments/
+  heldout_internal/          Held-out evaluation on the internal corpus
+  beir/                      SRAS-R on SciFact and NFCorpus (scripts, docs/, results/)
+models/compressed/           Compression results
+results/                     Compact result files behind the held-out evaluation (larger per-sample outputs are regenerated by the scripts)
+train.py, evaluate.py        Training and full evaluation
+run_*.py, setup_*.py         Experiment runners and data setup
+benchmark.py, benchmark_rpi.py   Edge latency benchmarks
+requirements.txt
 ```
 
 ---
@@ -56,7 +47,7 @@ pip install -r requirements.txt
 pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
 ```
 
-For Pi 4 specifically: use Python 3.9–3.11, install `torch` for ARM (`aarch64`). PyTorch does not publish official Pi wheels. Use the community builds at `https://torch.kmtea.eu/whl/stable.html` or build from source.
+For Pi 4 specifically: use Python 3.9 to 3.11, install `torch` for ARM (`aarch64`). PyTorch does not publish official Pi wheels. Use the community builds at `https://torch.kmtea.eu/whl/stable.html` or build from source.
 
 ---
 
@@ -77,7 +68,7 @@ This will:
 4. Compute a reward matrix (relaxed F1 + BERTScore) → `data/reward_matrix.json`
 5. Download and cache a SQuAD dev subset → `data/squad_dev_subset.json`
 
-This step can take 30–60 minutes depending on corpus size and hardware. It only needs to be run once.
+This step can take 30 to 60 minutes depending on corpus size and hardware. It only needs to be run once.
 
 ---
 
@@ -288,7 +279,7 @@ PyTorch does not publish official Pi 4 wheels. Use the community ARM builds:
 
 ```bash
 pip install torch --index-url https://torch.kmtea.eu/whl/stable.html
-# Or build from source (takes 2–4 hours):
+# Or build from source (takes 2 to 4 hours):
 # https://github.com/pytorch/pytorch#from-source
 ```
 
@@ -302,7 +293,7 @@ pip install transformers sentence-transformers bert-score numpy tqdm pyyaml matp
 
 ```bash
 # From your development machine:
-rsync -avz "SRAS - ICEdge/" pi@<PI_IP>:~/sras/
+rsync -avz ./ pi@<PI_IP>:~/sras/
 ```
 
 ### Run the selector on Pi (inference only)
